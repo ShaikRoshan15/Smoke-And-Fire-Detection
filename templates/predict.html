@@ -9,10 +9,18 @@
   <div class="col-lg-8">
     <form id="uploadForm" class="upload-panel" novalidate>
       <label id="dropzone" class="dropzone" for="fileInput" tabindex="0">
-        <span class="upload-symbol" aria-hidden="true">↑</span>
-        <span class="drop-title">Drop your file here</span>
-        <span class="drop-subtitle">or <span class="btn btn-sm btn-outline-secondary">Browse files</span> from your device</span>
-        <span class="format-hint">Image or video, up to 500 MB</span>
+        <span class="drop-copy">
+          <span id="dropTitle" class="drop-title" aria-live="polite">Drop your file here</span>
+          <span id="dropHint" class="drop-subtitle">Add a photo or video of the area you want checked.</span>
+          <span id="dropAction" class="btn btn-primary drop-action">Browse files</span>
+          <span class="format-hint">Image or video, up to 500 MB</span>
+        </span>
+        <span class="prints" aria-hidden="true">
+          <img class="print print-back" src="{{ url_for('static', filename='demo/overlay.jpg') }}" alt="">
+          <img class="print print-mid" src="{{ url_for('static', filename='demo/detection.jpg') }}" alt="">
+          <img class="print print-front" src="{{ url_for('static', filename='demo/original.jpg') }}" alt="">
+          <span class="print print-yours"><img id="dropImage" class="d-none" alt=""><span id="dropType"></span></span>
+        </span>
         <input id="fileInput" type="file" hidden accept="image/*,video/*,.mkv,.tif,.tiff,.webp,.bmp">
       </label>
       <div class="supported-formats">Supported: JPG, PNG, WEBP, BMP, TIFF · MP4, AVI, MOV, MKV, WEBM</div>
@@ -39,8 +47,8 @@
   </div>
 </div>
 <div id="overlay" class="overlay d-none" role="status" aria-live="polite">
+  <div class="container overlay-back"><a class="btn btn-outline-secondary" href="{{ url_for('index') }}"><span aria-hidden="true">←</span> Back to home</a></div>
   <div class="analysis-dialog">
-    <a class="btn btn-outline-secondary" href="{{ url_for('index') }}"><span aria-hidden="true">←</span> Back to home</a>
     <div class="scan-stage" aria-hidden="true"><div class="scan-plate"><img id="scanImage" alt="" class="d-none"><span class="scan-grid"></span><span class="scan-beam"></span></div></div>
     <h2 id="overlayText">Analyzing your file…</h2>
     <p>Identifying visual indicators and preparing your results.</p>

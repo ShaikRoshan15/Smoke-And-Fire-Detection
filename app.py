@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from flask import (Flask, abort, flash, jsonify, render_template, request, send_file,
-                   session, url_for, redirect)
+                   send_from_directory, session, url_for, redirect)
 from sqlalchemy import or_
 
 from config import Config
@@ -26,8 +26,13 @@ SEV_CLASS = {"No Fire Detected": "safe", "No Smoke Detected": "safe", "Safe": "s
              "Low Risk": "low", "Moderate": "moderate", "Medium Risk": "moderate", "High": "high",
              "High Risk": "high", "Critical": "critical", "Dense": "critical", "Critical Risk": "critical"}
 def create_app(predictor=None):
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=None)
     app.config.from_object(Config)
+
+    @app.get("/static/<path:filename>", endpoint="static")
+    def static_file(filename):
+        return send_from_directory(Path(app.root_path) / "static", filename, conditional=False)
+
     for d in (Config.TEMP_DIR, Config.REPORT_DIR, Config.RESULT_DIR, Config.MODEL_DIR.parent / "instance"):
         d.mkdir(parents=True, exist_ok=True)
     init_db(app)

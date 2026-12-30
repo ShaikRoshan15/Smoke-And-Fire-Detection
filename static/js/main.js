@@ -73,7 +73,16 @@
     let file = null;
     const IMG = /\.(jpe?g|png|webp|bmp|tiff?|gif|ppm|pgm|jfif)$/i, VID = /\.(mp4|avi|mov|mkv|webm|m4v|wmv|flv|mpe?g|3gp)$/i;
     const showError = (m) => { err.textContent = m; err.classList.remove('d-none'); };
-    const reset = () => { file = null; input.value = ''; $('preview').classList.add('d-none'); btn.disabled = true; $('thumb').classList.add('d-none'); };
+    // the drop area mirrors its state: empty, file held over it, file chosen
+    const drawZone = () => {
+      const over = zone.classList.contains('drag');
+      zone.classList.toggle('has-file', !!file && !over);
+      $('dropTitle').textContent = over ? 'Let go to add it' : file ? 'Ready to analyze' : 'Drop your file here';
+      $('dropHint').textContent = file ? 'Start the analysis below, or swap in a different file.' : 'Add a photo or video of the area you want checked.';
+      $('dropAction').classList.toggle('btn-primary', !file); $('dropAction').classList.toggle('btn-outline-secondary', !!file);
+      $('dropAction').textContent = file ? 'Choose another file' : 'Browse files';
+    };
+    const reset = () => { file = null; input.value = ''; $('preview').classList.add('d-none'); btn.disabled = true; $('thumb').classList.add('d-none'); drawZone(); };
     const pick = (f) => {
       err.classList.add('d-none');
       if (!f) return;
@@ -83,12 +92,21 @@
       $('fileMeta').innerHTML = `<div class="fw-semibold">${f.name.replace(/[<>&]/g, '')}</div><div class="small text-secondary">${(f.size / 1048576).toFixed(1)} MB</div>`;
       const t = $('thumb');
       if (IMG.test(f.name) && f.type.startsWith('image/') && f.type !== 'image/tiff') { t.src = URL.createObjectURL(f); t.classList.remove('d-none'); } else t.classList.add('d-none');
+      const shown = !t.classList.contains('d-none');
+      $('dropImage').classList.toggle('d-none', !shown);
+      if (shown) $('dropImage').src = t.src;
+      $('dropType').textContent = shown ? '' : f.name.split('.').pop().toUpperCase();
+      drawZone();
       btn.disabled = false;
     };
     input.addEventListener('change', () => pick(input.files[0]));
     $('clearBtn').addEventListener('click', reset);
-    ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('drag'); }));
-    ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('drag'); }));
+    ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); if (!zone.classList.contains('drag')) { zone.classList.add('drag'); drawZone(); } }));
+    ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => {
+      e.preventDefault();
+      if (ev === 'dragleave' && zone.contains(e.relatedTarget)) return;   // still inside, just over a child
+      zone.classList.remove('drag'); drawZone();
+    }));
     zone.addEventListener('drop', e => pick(e.dataTransfer.files[0]));
     zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
 
