@@ -1,0 +1,19 @@
+{
+  "classes": [
+    "Smoke",
+    "fire",
+    "non fire"
+  ],
+  "usable_per_class": {
+    "Smoke": 14300,
+    "fire": 14300,
+    "non fire": 14300
+  },
+  "excluded_corrupt": [],
+  "near_duplicates_grouped": 25123,
+  "split_counts": {
+    "train": 34320,
+    "test": 4290,
+    "val": 4290
+  }
+}

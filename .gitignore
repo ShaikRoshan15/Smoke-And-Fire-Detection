@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+instance/*.db
+reports/*.pdf
+static/results/*/
+uploads/temporary/*

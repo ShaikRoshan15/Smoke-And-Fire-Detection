@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% block title %}Analyze{% endblock %}
+{% block content %}
+<a class="btn btn-outline-secondary back-link" href="{{ url_for('index') }}"><span aria-hidden="true">←</span> Back to home</a>
+<div class="page-intro analyze-intro">
+  <div><h1>Analyze a field capture</h1><p>Upload an image or video to identify fire, smoke, and estimated risk.</p></div>
+  <div class="privacy-chip"><span aria-hidden="true">◇</span> Files are processed for analysis</div>
+</div>
+<div class="row g-4 align-items-stretch analyze-layout">
+  <div class="col-lg-8">
+    <form id="uploadForm" class="upload-panel" novalidate>
+      <label id="dropzone" class="dropzone" for="fileInput" tabindex="0">
+        <span class="upload-symbol" aria-hidden="true">↑</span>
+        <span class="drop-title">Drop your file here</span>
+        <span class="drop-subtitle">or <span class="btn btn-sm btn-outline-secondary">Browse files</span> from your device</span>
+        <span class="format-hint">Image or video, up to 500 MB</span>
+        <input id="fileInput" type="file" hidden accept="image/*,video/*,.mkv,.tif,.tiff,.webp,.bmp">
+      </label>
+      <div class="supported-formats">Supported: JPG, PNG, WEBP, BMP, TIFF · MP4, AVI, MOV, MKV, WEBM</div>
+      <div id="preview" class="file-preview d-none">
+        <img id="thumb" class="thumb d-none" alt="Selected image preview">
+        <div id="fileMeta" class="file-meta"></div>
+        <button type="button" id="clearBtn" class="btn btn-sm btn-outline-secondary">Remove</button>
+      </div>
+      <div id="progressWrap" class="progress-wrap d-none"><div class="progress"><div id="progressBar" class="progress-bar" style="width:0%"></div></div><div class="small text-secondary mt-2">Uploading file…</div></div>
+      <div id="errorBox" class="alert alert-danger d-none mt-3 mb-0" role="alert"></div>
+      <button id="analyzeBtn" class="btn btn-primary btn-lg analyze-submit mt-4" disabled>Analyze file <span aria-hidden="true">→</span></button>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <aside class="workflow-panel h-100">
+      <h2>From capture to clarity.</h2>
+      <ol class="workflow-list">
+        <li><span>1</span><div><strong>Choose a file</strong><p>Select an image or a video from your device.</p></div></li>
+        <li><span>2</span><div><strong>Run the assessment</strong><p>Our model checks for fire and smoke indicators.</p></div></li>
+        <li><span>3</span><div><strong>Review the evidence</strong><p>Explore severity estimates, heatmaps, and a report.</p></div></li>
+      </ol>
+      <div class="workflow-note"><strong>Please note</strong><p>Automated estimates are decision support only and should not replace professional judgment or emergency services.</p></div>
+    </aside>
+  </div>
+</div>
+<div id="overlay" class="overlay d-none" role="status" aria-live="polite">
+  <div class="analysis-dialog">
+    <a class="btn btn-outline-secondary" href="{{ url_for('index') }}"><span aria-hidden="true">←</span> Back to home</a>
+    <div class="scan-stage" aria-hidden="true"><div class="scan-plate"><img id="scanImage" alt="" class="d-none"><span class="scan-grid"></span><span class="scan-beam"></span></div></div>
+    <h2 id="overlayText">Analyzing your file…</h2>
+    <p>Identifying visual indicators and preparing your results.</p>
+    
+    <div class="analysis-exit-note">Leaving this screen may interrupt your analysis request.</div>
+  </div>
+</div>
+{% endblock %}

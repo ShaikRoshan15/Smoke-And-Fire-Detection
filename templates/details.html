@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block title %}Prediction #{{ p.id }}{% endblock %}
+{% block scene %}data-scene="result" data-fire="{{ FIRE_LEVELS.index(p.fire_severity) / 4 if p.fire_severity in FIRE_LEVELS else 0 }}" data-smoke="{{ SMOKE_LEVELS.index(p.smoke_intensity) / 4 if p.smoke_intensity in SMOKE_LEVELS else 0 }}"{% endblock %}
+{% block content %}
+<a class="btn btn-outline-secondary back-link" href="{{ url_for('history') }}"><span aria-hidden="true">←</span> Back to history</a>
+<div class="page-intro details-intro">
+  <div><h1>Assessment #{{ p.id }}</h1><p>{{ p.input_type }} · {{ p.created_at.strftime('%d %B %Y, %H:%M') }} UTC · <span class="text-break">{{ p.filename }}</span></p></div>
+  <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary" href="{{ url_for('download_report', pid=p.id) }}">&#11015; Download report</a>
+  <form method="post" action="{{ url_for('delete_prediction', pid=p.id) }}" data-confirm="Delete this prediction?"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="btn btn-outline-danger">Delete</button></form></div>
+</div>
+<div class="row g-3 mb-3">
+  {% for l,v in [('Fire severity',p.fire_severity),('Smoke intensity',p.smoke_intensity),('Overall wildfire risk',p.overall_risk)] %}
+  <div class="col-12 col-md-4"><div class="card result-card sev-bg-{{ v|sev }} h-100" data-tilt><div class="card-body"><div class="small text-uppercase opacity-75">{{ l }}</div><div class="fs-3 fw-bold">{{ v }}</div></div></div></div>{% endfor %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card p-3 h-100 text-center"><div class="ring" style="--p: {{ p.confidence }}"><span>{{ '%.1f'|format(p.confidence) }}%</span></div><div class="small text-secondary mt-2">Detection confidence</div></div></div>
+  <div class="col-md-8"><div class="card p-3 h-100"><h6>Detection summary</h6><p class="mb-2">{{ p.prediction_summary }}</p>
+    {% if p.input_type=='Video' %}<div class="small text-secondary mb-1">{{ p.frames_analyzed }} frames analysed &middot; timeline (fire above, smoke below)</div>
+      <div class="timeline">{% for t in d.timeline %}<span class="tl sev-bg-{{ ['safe','low','moderate','high','critical'][t.fire] }}" title="{{ t.t }}s"></span>{% endfor %}</div>
+      <div class="timeline mt-1">{% for t in d.timeline %}<span class="tl sev-bg-{{ ['safe','low','moderate','high','critical'][t.smoke] }}" title="{{ t.t }}s"></span>{% endfor %}</div>{% endif %}
+  </div></div>
+</div>
+{% for it in d["items"] %}
+<div class="card p-3 mb-3">
+  <h5>{{ it.caption }} <span class="sev sev-{{ it.fire|sev }}">{{ it.fire }}</span> <span class="sev sev-{{ it.smoke|sev }}">{{ it.smoke }}</span></h5>
+  {% include "_relief.html" %}
+  <div class="row g-2">
+  {% for key,label in [('original','Original' if p.input_type=='Image' else 'Representative frame'),('detection','Fire / smoke detection'),('heatmap','SHAP heatmap'),('overlay','SHAP overlay')] %}
+    <div class="col-6 col-lg-3"><figure class="m-0"><img class="img-fluid rounded zoomable" loading="lazy" src="{{ url_for('static', filename=it[key]) }}" alt="{{ label }}"><figcaption class="small text-secondary text-center mt-1">{{ label }}</figcaption></figure></div>{% endfor %}
+  </div>
+  <div class="legend small mt-2"><span class="dot" style="background:#e53935"></span> supports the prediction <span class="dot ms-3" style="background:#1e6bd6"></span> works against it</div>
+  <p class="mt-2 mb-0"><b>Why this result?</b> {{ it.explanation }}</p>
+</div>{% endfor %}
+<div class="card p-3 mb-3"><h6>Safety recommendations</h6><ul class="mb-0">{% for r in recs %}<li>{{ r }}</li>{% endfor %}</ul></div>
+<div class="small text-secondary">Disclaimer: automated estimate for decision support. Contact emergency services for any real fire.</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/relief.js') }}"></script>{% endblock %}

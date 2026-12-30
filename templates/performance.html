@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}Model performance{% endblock %}
+{% macro pct(v) %}{{ '%.1f'|format(v * 100) }}%{% endmacro %}
+{% block content %}
+<div class="page-intro"><div><h1>Model performance</h1>{% if m %}<p>How the detection model scored on {{ '{:,}'.format(m.test_images) }} test images kept out of its training.</p>{% endif %}</div><a class="btn btn-primary" href="{{ url_for('predict_page') }}">Try the model <span aria-hidden="true">→</span></a></div>
+{% if not m %}
+<div class="card p-4 text-center text-secondary">No evaluation results found. Train the model with models/train_model.py to create them.</div>
+{% else %}
+<div class="row g-3 mb-3">
+  {% for l,v in [('Accuracy',pct(m.test_accuracy)),('Average precision across classes',pct(m.macro_avg.precision)),('Average recall across classes',pct(m.macro_avg.recall)),('Average F1 score across classes',pct(m.macro_avg['f1-score'])),('Images tested','{:,}'.format(m.test_images)),('Images misclassified','{:,}'.format(wrong))] %}
+  <div class="col-6 col-md-4 col-xl-2"><div class="card stat h-100" data-tilt><div class="card-body"><div class="small text-secondary">{{ l }}</div><div class="display-6 fw-bold">{{ v }}</div></div></div></div>{% endfor %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card p-3 h-100"><h6>Confusion matrix</h6>
+    <table class="matrix"><caption>Rows are the true class. Columns are what the model predicted. Shaded cells on the diagonal are correct.</caption>
+      <thead><tr><td></td>{% for c in m.classes %}<th scope="col">{{ c|capitalize }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in m.confusion_matrix %}{% set i = loop.index0 %}<tr><th scope="row">{{ m.classes[i]|capitalize }}</th>
+        {% for n in row %}{% set share = n / (row|sum or 1) %}<td style="--share: {{ (share * 55)|round(1) }}%" title="{{ pct(share) }} of {{ m.classes[i]|lower }} images predicted as {{ m.classes[loop.index0]|lower }}"><b>{{ '{:,}'.format(n) }}</b><span>{{ pct(share) }}</span></td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div></div>
+  <div class="col-lg-6"><div class="card p-3 h-100"><h6>Results by class</h6>
+    <div class="table-responsive"><table class="table align-middle mb-3">
+      <thead><tr><th scope="col">Class</th><th scope="col" class="text-end">Precision</th><th scope="col" class="text-end">Recall</th><th scope="col" class="text-end">F1 score</th><th scope="col" class="text-end">Images</th></tr></thead>
+      <tbody>{% for c in m.classes %}{% set r = m.per_class[c] %}<tr><th scope="row">{{ c|capitalize }}</th><td class="text-end">{{ pct(r.precision) }}</td><td class="text-end">{{ pct(r.recall) }}</td><td class="text-end">{{ pct(r['f1-score']) }}</td><td class="text-end">{{ '{:,}'.format(r.support|int) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="text-secondary mb-1"><b>Precision:</b> when the model names a class, how often it is right.</p>
+    <p class="text-secondary mb-1"><b>Recall:</b> how many images of a class the model finds.</p>
+    <p class="text-secondary mb-0"><b>F1 score:</b> precision and recall combined into one number.</p></div></div>
+  {% if m.history %}
+  <div class="col-lg-6"><div class="card p-3 h-100"><h6>Accuracy by training epoch (%)</h6><div class="chart-box"><canvas id="accChart" data-history='{{ m.history|tojson }}' role="img" aria-label="Line chart of training and validation accuracy by epoch. The values are in the table below."></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card p-3 h-100"><h6>Loss by training epoch (lower is better)</h6><div class="chart-box"><canvas id="lossChart" role="img" aria-label="Line chart of training and validation loss by epoch. The values are in the table below."></canvas></div></div></div>
+  <div class="col-12"><details class="card p-3"><summary>Show training values as a table</summary><div class="table-responsive"><table class="table mb-0 mt-2">
+    <thead><tr><th scope="col">Epoch</th><th scope="col">Training accuracy</th><th scope="col">Validation accuracy</th><th scope="col">Training loss</th><th scope="col">Validation loss</th></tr></thead>
+    <tbody>{% for h in m.history %}<tr><td>{{ h.epoch }}</td><td>{{ pct(h.train_acc) }}</td><td>{{ pct(h.val_acc) }}</td><td>{{ '%.3f'|format(h.train_loss) }}</td><td>{{ '%.3f'|format(h.val_loss) }}</td></tr>{% endfor %}</tbody></table></div></details></div>
+  {% endif %}
+</div>
+<div class="card p-3 mb-3"><h6>Model and data</h6><dl class="model-facts mb-0">
+  {% if m.arch %}<div><dt>Architecture</dt><dd>{{ m.arch|replace('resnet','ResNet-') }}</dd></div>{% endif %}
+  {% if m.image_size %}<div><dt>Input size</dt><dd>{{ m.image_size }} × {{ m.image_size }} px</dd></div>{% endif %}
+  {% for k,l in [('train','Training images'),('val','Validation images'),('test','Test images')] %}{% if data.split_counts and data.split_counts[k] %}<div><dt>{{ l }}</dt><dd>{{ '{:,}'.format(data.split_counts[k]) }}</dd></div>{% endif %}{% endfor %}
+</dl></div>
+<p class="small text-secondary mb-0">These scores cover the fire, smoke and non fire classes only. Severity and risk levels are estimated separately and are not measured here.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}{{ code }}{% endblock %}
+{% block scene %}data-scene="page" data-fire="0" data-smoke="0.9"{% endblock %}
+{% block content %}
+<section class="error-panel">
+  
+  <h1>{{ code }}</h1>
+  <p>{{ msg }}</p>
+  <a class="btn btn-primary" href="{{ url_for('index') }}">Return to home <span aria-hidden="true">→</span></a>
+</section>
+{% endblock %}

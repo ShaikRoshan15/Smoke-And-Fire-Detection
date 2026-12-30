@@ -1,0 +1,9 @@
+<div class="relief" data-original="{{ url_for('static', filename=it['original']) }}" data-detection="{{ url_for('static', filename=it['detection']) }}" data-overlay="{{ url_for('static', filename=it['overlay']) }}" data-heatmap="{{ url_for('static', filename=it['heatmap']) }}">
+    <div class="relief-stage"><canvas tabindex="0" role="img" aria-label="3D view of the analysed picture. Raised areas support the result, sunken areas work against it. Use the arrow keys to rotate."></canvas><span class="relief-wait">Building 3D view…</span></div>
+    <div class="relief-bar">
+      <div class="relief-layers" role="group" aria-label="Picture shown on the surface">{% for key,label in [('overlay','Overlay'),('original','Original'),('detection','Detection'),('heatmap','Heatmap')] %}<button type="button" data-layer="{{ key }}" aria-pressed="{{ 'true' if key=='overlay' else 'false' }}">{{ label }}</button>{% endfor %}</div>
+      <label class="relief-height">Height <input type="range" min="0" max="100" value="55" autocomplete="off"></label>
+      <button type="button" class="relief-reset" data-reset>Reset view</button>
+    </div>
+    <p class="relief-help">Drag to rotate. Peaks pushed the model toward this result; hollows pushed it away.</p>
+  </div>

@@ -1,0 +1,17 @@
+{
+  "classes": [
+    "Smoke",
+    "fire",
+    "non fire"
+  ],
+  "idx_to_class": {
+    "0": "Smoke",
+    "1": "fire",
+    "2": "non fire"
+  },
+  "roles": {
+    "0": "smoke",
+    "1": "fire",
+    "2": "none"
+  }
+}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-intro"><div><h1>Dashboard</h1><p>Your wildfire analysis activity, all in one place.</p></div><a class="btn btn-primary" href="{{ url_for('predict_page') }}">New analysis <span aria-hidden="true">→</span></a></div>
+<div class="row g-3 mb-3" id="stats">
+  {% for k,l in [('total','Total predictions'),('images','Image predictions'),('videos','Video predictions'),('fire','Fire detections'),('smoke','Smoke detections'),('high_risk','High-risk predictions')] %}
+  <div class="col-6 col-md-4 col-xl-2"><div class="card stat h-100" data-tilt><div class="card-body"><div class="small text-secondary">{{ l }}</div><div class="display-6 fw-bold" data-stat="{{ k }}">&ndash;</div></div></div></div>{% endfor %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card p-3 h-100"><h6>Fire severity distribution</h6><div class="chart-box"><canvas id="fireChart"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card p-3 h-100"><h6>Smoke intensity distribution</h6><div class="chart-box"><canvas id="smokeChart"></canvas></div></div></div>
+  <div class="col-12"><div class="card p-3"><h6>Prediction history (last 30 days)</h6><div class="chart-box tall"><canvas id="historyChart"></canvas></div></div></div>
+</div>
+<div class="card p-3"><h6>Recent activity</h6>
+  {% if recent %}<div class="list-group list-group-flush">{% for p in recent %}
+  <a class="list-group-item list-group-item-action d-flex flex-wrap justify-content-between align-items-center gap-2" href="{{ url_for('details', pid=p.id) }}">
+    <span class="text-break">#{{ p.id }} &middot; {{ p.filename }} <span class="text-secondary small">({{ p.input_type }})</span></span>
+    <span><span class="sev sev-{{ p.overall_risk|sev }}">{{ p.overall_risk }}</span> <span class="small text-secondary ms-2">{{ p.created_at.strftime('%d %b %H:%M') }}</span></span></a>{% endfor %}</div>
+  {% else %}<p class="text-secondary">No predictions yet.</p><div><a class="btn btn-primary" href="{{ url_for('predict_page') }}">Run your first analysis</a></div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>{% endblock %}

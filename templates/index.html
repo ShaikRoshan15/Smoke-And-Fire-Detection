@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% block title %}Home{% endblock %}
+{% block scene %}data-scene="home" data-fire="0.9" data-smoke="0.85"{% endblock %}
+{% block main_class %}home{% endblock %}
+{% block content %}
+<section class="opening" data-shot>
+  <h1><span>See the signal.</span> <span>Understand the risk.</span></h1>
+  <div class="opening-foot container">
+    <p>Turn field images and video into a clear view of fire, smoke, and risk, with visual explanations to help you understand every result.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('predict_page') }}" class="btn btn-primary btn-lg">Start an analysis</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-lg">Explore dashboard</a>
+    </div>
+  </div>
+</section>
+
+<section class="layers" id="layers" aria-label="One photo, analysed step by step">
+  <i class="shot-mark" style="top:24%" data-shot></i><i class="shot-mark" style="top:66%" data-shot></i>
+  <div class="layers-stage"><div class="container layers-grid">
+    <div class="layers-text">
+      <article class="on"><h2>Start with one photo</h2><p>This is a sample image, analysed by the model behind this site. Keep scrolling to see what it found.</p></article>
+      <article><h2>The danger gets outlined</h2><p>Detected regions are marked on the photo, and each hazard gets its own grade.</p><dl><div><dt>Fire</dt><dd>Moderate</dd></div><div><dt>Smoke</dt><dd>Low</dd></div></dl></article>
+      <article><h2>The model shows its reasons</h2><p>Red regions pushed it toward the result. Blue regions pushed it away.</p></article>
+      <article><h2>You get one clear answer</h2><p>Evidence and photo together, saved to your history with a PDF report.</p><dl><div><dt>Overall</dt><dd>Medium Risk</dd></div><div><dt>Confidence</dt><dd>95.9%</dd></div></dl></article>
+    </div>
+    <div class="stack" aria-hidden="true"><div class="stack-tilt">
+      {% for k in ['original','detection','heatmap','overlay'] %}<img src="{{ url_for('static', filename='demo/' ~ k ~ '.jpg') }}" alt="" width="720" height="540">{% endfor %}
+    </div></div>
+  </div></div>
+</section>
+
+<section class="evidence">
+  <div class="container">
+    <div class="evidence-head"><h2>Take hold of the evidence</h2><p>The same photo as a 3D surface. Every result you create gets one of these.</p></div>
+    {% set it = {'original':'demo/original.jpg','detection':'demo/detection.jpg','overlay':'demo/overlay.jpg','heatmap':'demo/heatmap.jpg'} %}
+    {% include "_relief.html" %}
+    <dl class="facts">
+      {% if metrics.test_accuracy %}<div><dd>{{ '%.1f'|format(metrics.test_accuracy * 100) }}%</dd><dt>accuracy on {{ '{:,}'.format(metrics.test_images) }} test images</dt></div>{% endif %}
+      <div><dd>{{ config.VIDEO_FRAMES }}</dd><dt>frames checked across each video</dt></div>
+      <div><dd>PDF</dd><dt>report with images and safety advice</dt></div>
+    </dl>
+  </div>
+</section>
+
+<section class="closing" data-shot>
+  <div class="container">
+    <h2>What does your image show?</h2>
+    <a href="{{ url_for('predict_page') }}" class="btn btn-primary btn-lg">Analyze an image or video</a>
+    <p><strong>Decision support, not emergency response.</strong> If you see a real fire, contact local emergency services.</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/relief.js') }}"></script>{% endblock %}
